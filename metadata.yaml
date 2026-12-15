@@ -1,0 +1,16 @@
+name: astrbot_plugin_qqofficial_plaintext
+display_name: QQ 官方机器人纯文本
+desc: 按机器人与会话类型配置，让 QQ 官方机器人的文本消息以纯文本 msg_type=0 发送，解决手表/TIM 等客户端提示不支持消息的问题。
+version: v1.0.0
+author: G-549
+repo: https://github.com/G-549/astrbot_plugin_qqofficial_plaintext
+astrbot_version: ">=4.17,<5"
+category: integration
+support_platforms:
+  - qq_official
+  - qq_official_webhook
+tags:
+  - qq_official
+  - plaintext
+  - markdown
+  - tim

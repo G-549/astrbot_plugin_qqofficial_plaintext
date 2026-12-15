@@ -1,0 +1,49 @@
+{
+  "enabled": {
+    "type": "bool",
+    "description": "启用纯文本补丁",
+    "hint": "关闭后不修改任何发送行为，等同于未安装本插件。",
+    "default": true
+  },
+  "rules": {
+    "type": "template_list",
+    "description": "生效规则",
+    "hint": "每条规则按「机器人 + 会话类型」匹配；命中任意一条时，该会话发出的文本改为纯文本（msg_type=0）。未命中的会话保持默认行为。",
+    "default": [],
+    "templates": {
+      "rule": {
+        "name": "纯文本规则",
+        "display_item": "note",
+        "hide_hint_in_list": true,
+        "items": {
+          "enabled": {
+            "type": "bool",
+            "description": "启用此规则",
+            "default": true
+          },
+          "note": {
+            "type": "string",
+            "description": "备注",
+            "hint": "仅用于展示，不影响匹配。",
+            "default": ""
+          },
+          "platform_id": {
+            "type": "string",
+            "description": "机器人 ID",
+            "hint": "留空或 * 表示所有 QQ 官方机器人；多个 ID 用英文逗号分隔。填 WebUI「机器人」页面里的机器人 ID。",
+            "default": ""
+          },
+          "scene": {
+            "type": "list",
+            "description": "会话类型",
+            "hint": "至少选一个；「私聊」同时覆盖 QQ 单聊与频道私信。",
+            "default": ["group", "friend", "channel"],
+            "options": ["group", "friend", "channel"],
+            "labels": ["群聊", "私聊", "频道"],
+            "render_type": "checkbox"
+          }
+        }
+      }
+    }
+  }
+}
