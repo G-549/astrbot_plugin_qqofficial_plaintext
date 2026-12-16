@@ -45,10 +45,9 @@
           },
           "platform_id": {
             "type": "string",
-            "description": "机器人 ID（旧配置兼容，隐藏）",
-            "hint": "旧版本使用的字段，保留用于兼容已有规则；新规则请用上面的「机器人（从会话选）」。",
-            "default": "",
-            "invisible": true
+            "description": "机器人 ID（旧字段，手动）",
+            "hint": "留空或 * 表示所有 QQ 官方机器人；多个 ID 用英文逗号分隔。新规则建议用上面的「指定会话」或「机器人（从会话选）」，无需手填。",
+            "default": ""
           },
           "scene": {
             "type": "list",
