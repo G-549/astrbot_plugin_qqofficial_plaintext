@@ -8,7 +8,7 @@
   "rules": {
     "type": "template_list",
     "description": "生效规则",
-    "hint": "每条规则按「机器人 + 会话类型」匹配；命中任意一条时，该会话发出的文本改为纯文本（msg_type=0）。未命中的会话保持默认行为。",
+    "hint": "每条规则按「指定会话」或「机器人 + 会话类型」匹配；命中任意一条时，该会话发出的文本改为纯文本（msg_type=0）。未命中的会话保持默认行为。",
     "default": [],
     "templates": {
       "rule": {
@@ -27,19 +27,48 @@
             "hint": "仅用于展示，不影响匹配。",
             "default": ""
           },
+          "match_umo": {
+            "type": "list",
+            "description": "指定会话（推荐）",
+            "hint": "从已有会话中多选，精确到某个机器人下的某个会话。填了这里时只按会话匹配，忽略下面的机器人 ID 与会话类型。留空则按机器人 ID + 会话类型匹配。",
+            "_special": "umo",
+            "allow_manual": false,
+            "default": []
+          },
+          "bot_umo": {
+            "type": "string",
+            "description": "机器人（从会话选）",
+            "hint": "单选一个该机器人的任意会话，自动取会话所属的机器人。填了「指定会话」时不生效。\n无需手填机器人 ID。",
+            "_special": "umo",
+            "allow_manual": false,
+            "default": ""
+          },
           "platform_id": {
             "type": "string",
-            "description": "机器人 ID",
-            "hint": "留空或 * 表示所有 QQ 官方机器人；多个 ID 用英文逗号分隔。填 WebUI「机器人」页面里的机器人 ID。",
-            "default": ""
+            "description": "机器人 ID（旧配置兼容，隐藏）",
+            "hint": "旧版本使用的字段，保留用于兼容已有规则；新规则请用上面的「机器人（从会话选）」。",
+            "default": "",
+            "invisible": true
           },
           "scene": {
             "type": "list",
             "description": "会话类型",
-            "hint": "至少选一个；「私聊」同时覆盖 QQ 单聊与频道私信。",
-            "default": ["group", "friend", "channel"],
-            "options": ["group", "friend", "channel"],
-            "labels": ["群聊", "私聊", "频道"],
+            "hint": "仅在使用「机器人 ID」匹配时生效。至少选一个；「私聊」同时覆盖 QQ 单聊与频道私信。",
+            "default": [
+              "group",
+              "friend",
+              "channel"
+            ],
+            "options": [
+              "group",
+              "friend",
+              "channel"
+            ],
+            "labels": [
+              "群聊",
+              "私聊",
+              "频道"
+            ],
             "render_type": "checkbox"
           }
         }

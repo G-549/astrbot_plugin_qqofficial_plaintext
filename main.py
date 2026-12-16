@@ -127,7 +127,9 @@ def _patch_event_classes() -> None:
         async def patched_send(self, message, *args, **kwargs):
             plugin = _ACTIVE
             if plugin is not None and plugin.should_force_plain(
-                _event_platform_id(self), _event_scene(self)
+                _event_platform_id(self),
+                _event_scene(self),
+                getattr(self, "unified_msg_origin", ""),
             ):
                 _force_plain(message)
             return await orig_send(self, message, *args, **kwargs)
@@ -142,7 +144,9 @@ def _patch_event_classes() -> None:
         async def patched_stream(self, generator, *args, **kwargs):
             plugin = _ACTIVE
             if plugin is not None and plugin.should_force_plain(
-                _event_platform_id(self), _event_scene(self)
+                _event_platform_id(self),
+                _event_scene(self),
+                getattr(self, "unified_msg_origin", ""),
             ):
                 generator = _wrap_generator(generator)
             return await orig_stream(self, generator, *args, **kwargs)
@@ -183,7 +187,9 @@ def _patch_platform_classes() -> None:
         async def patched(self, session, message_chain, *args, _orig=orig, **kwargs):
             plugin = _ACTIVE
             if plugin is not None and plugin.should_force_plain(
-                _platform_id(self), _platform_scene(self, session)
+                _platform_id(self),
+                _platform_scene(self, session),
+                str(session),
             ):
                 _force_plain(message_chain)
             return await _orig(self, session, message_chain, *args, **kwargs)
@@ -245,17 +251,48 @@ class QQOfficialPlaintextPlugin(Star):
         _restore()
         logger.info("[qqofficial_plaintext] 插件已卸载，补丁已恢复")
 
-    def should_force_plain(self, platform_id: str, scene: str) -> bool:
-        """判断给定机器人 ID 与会话类型是否命中任一启用规则。"""
+    @staticmethod
+    def _umo_list(rule: dict) -> list[str]:
+        """把规则里可能以 list / text / str 形式存的会话列表归一化为字符串列表。"""
+        val = rule.get("match_umo")
+        if not val:
+            return []
+        if isinstance(val, str):
+            return [x.strip() for x in val.splitlines() if x.strip()]
+        if isinstance(val, (list, tuple)):
+            return [str(x).strip() for x in val if str(x).strip()]
+        return []
+
+    def should_force_plain(
+        self,
+        platform_id: str,
+        scene: str,
+        umo: str = "",
+    ) -> bool:
+        """判断给定机器人 ID、会话类型和会话 UMO 是否命中任一启用规则。
+
+        规则里填了「指定会话」时只按 UMO 精确匹配；没填时按机器人 ID + 会话类型匹配。
+        """
         if not bool(self.config.get("enabled", True)):
             return False
         platform_id = str(platform_id or "").strip()
         scene = str(scene or "").strip().lower()
+        umo = str(umo or "").strip()
         for rule in self.config.get("rules", []) or []:
             if not isinstance(rule, dict):
                 continue
             if not bool(rule.get("enabled", True)):
                 continue
+            umos = self._umo_list(rule)
+            if umos:
+                if umo and umo in umos:
+                    return True
+                continue
+            bot_umo = str(rule.get("bot_umo") or "").strip()
+            if bot_umo:
+                bot_pid = bot_umo.split(":", 1)[0].strip()
+                if bot_pid and platform_id != bot_pid:
+                    continue
             pids_raw = str(rule.get("platform_id") or "").strip()
             if pids_raw and pids_raw != "*":
                 pids = [
