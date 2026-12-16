@@ -32,7 +32,6 @@
             "description": "指定会话（推荐）",
             "hint": "从已有会话中多选，精确到某个机器人下的某个会话。填了这里时只按会话匹配，忽略下面的机器人 ID 与会话类型。留空则按机器人 ID + 会话类型匹配。",
             "_special": "umo",
-            "allow_manual": false,
             "default": []
           },
           "bot_umo": {
